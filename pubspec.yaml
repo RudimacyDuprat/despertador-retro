@@ -1,0 +1,34 @@
+name: despertador_retro
+description: Despertador retrô 8-bit com suas músicas de jogos antigos.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  alarm: ^5.15.0             # agenda e toca o alarme (mesmo com o app fechado)
+  audioplayers: ^6.8.1       # pré-escuta das músicas no "Sound Test"
+  file_picker: ^11.0.2       # escolher MP3/WAV/OGG do celular
+  path_provider: ^2.1.5      # pasta do app para guardar as músicas
+  shared_preferences: ^2.5.4 # salvar alarmes e playlist
+  permission_handler: ^13.0.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/audio/
+  fonts:
+    - family: PressStart
+      fonts:
+        - asset: assets/fonts/PressStart2P-Regular.ttf
+    - family: VT323
+      fonts:
+        - asset: assets/fonts/VT323-Regular.ttf
