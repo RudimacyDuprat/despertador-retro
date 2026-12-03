@@ -148,7 +148,7 @@ class Store extends ChangeNotifier {
       loopAudio: true,
       vibrate: true,
       // volume sobe aos poucos em 3s, até o volume do celular
-      volumeSettings: const VolumeSettings.fade(fadeDuration: Duration(seconds: 3)),
+      volumeSettings: VolumeSettings.fade(fadeDuration: const Duration(seconds: 3)),
       warningNotificationOnKill: Platform.isIOS,
       androidFullScreenIntent: true,
       notificationSettings: NotificationSettings(
