@@ -191,15 +191,21 @@ class Store extends ChangeNotifier {
 
   /// Abre o seletor de arquivos e copia a música para a pasta do app.
   Future<Track?> addTrackFromPhone() async {
-    final res = await FilePicker.pickFiles(type: FileType.audio);
-    final picked = res?.files.single;
-    if (picked == null || picked.path == null) return null;
+    final picked = await FilePicker.pickFile(type: FileType.audio);
+    if (picked == null) return null;
 
     final folder = Directory('$docsDir/musicas');
     if (!folder.existsSync()) folder.createSync(recursive: true);
     final safeName = picked.name.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
     final relative = 'musicas/${DateTime.now().millisecondsSinceEpoch}_$safeName';
-    await File(picked.path!).copy('$docsDir/$relative');
+    final dest = File('$docsDir/$relative');
+    final source = picked.path;
+    if (source != null) {
+      await File(source).copy(dest.path);
+    } else {
+      // Alguns celulares não dão o caminho do arquivo: copia pelos bytes.
+      await dest.writeAsBytes(await picked.readAsBytes());
+    }
 
     final dot = picked.name.lastIndexOf('.');
     final title = dot > 0 ? picked.name.substring(0, dot) : picked.name;

@@ -11,7 +11,7 @@ dependencies:
     sdk: flutter
   alarm: ^5.15.0             # agenda e toca o alarme (mesmo com o app fechado)
   audioplayers: ^6.8.1       # pré-escuta das músicas no "Sound Test"
-  file_picker: ^11.0.2       # escolher MP3/WAV/OGG do celular
+  file_picker: ^12.0.0       # escolher MP3/WAV/OGG do celular
   path_provider: ^2.1.5      # pasta do app para guardar as músicas
   shared_preferences: ^2.5.4 # salvar alarmes e playlist
   permission_handler: ^13.0.2
