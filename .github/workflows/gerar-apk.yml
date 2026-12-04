@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -46,3 +49,17 @@ jobs:
         with:
           name: despertador-retro-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Renomear o APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk despertador-retro.apk
+
+      - name: Publicar link direto para baixar no celular
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Despertador Retrô v1.0.${{ github.run_number }}
+          body: |
+            Para instalar: abra este link no celular Android e toque em **despertador-retro.apk**.
+            Link sempre da versão mais nova: https://github.com/${{ github.repository }}/releases/latest/download/despertador-retro.apk
+          files: despertador-retro.apk
+          make_latest: true

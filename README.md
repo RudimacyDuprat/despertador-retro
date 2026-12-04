@@ -13,7 +13,14 @@ que toca as suas músicas de jogos.
 - **Quando toca**: a tela "WAKE UP!" aparece. Aperte **A** 5 vezes para desligar, ou **B** para soneca de 5 minutos.
 - Já vem com um bipe 8-bit original como som padrão.
 
-## Jeito mais fácil: gerar o APK sem instalar nada (Android)
+## 📲 Baixar no celular (Android)
+
+Abra este link no navegador do celular:
+**https://github.com/RudimacyDuprat/despertador-retro/releases/latest/download/despertador-retro.apk**
+
+Depois de baixar, toque no arquivo e permita "instalar apps desta fonte". Esse link sempre traz a versão mais nova.
+
+## Como o APK é gerado
 
 1. Crie uma conta em github.com (se ainda não tiver) e crie um repositório novo, por exemplo `despertador-retro`.
 2. Envie todos os arquivos desta pasta para o repositório, **incluindo a pasta `.github`**.
