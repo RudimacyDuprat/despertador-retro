@@ -37,21 +37,55 @@ jobs:
             sed -i 's/minSdk = flutter.minSdkVersion/minSdk = Math.max(flutter.minSdkVersion, 24)/; s/minSdkVersion flutter.minSdkVersion/minSdkVersion Math.max(flutter.minSdkVersion, 24)/; s/compileSdk = flutter.compileSdkVersion/compileSdk = Math.max(flutter.compileSdkVersion, 37)/; s/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion Math.max(flutter.compileSdkVersion, 37)/' android/app/build.gradle
           fi
 
+      - name: Assinatura fixa (usa os secrets KEYSTORE_BASE64 e KEYSTORE_PASSWORD)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::Secrets de assinatura não configurados: o APK sai com assinatura temporária."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.p12
+          python3 - <<'PY'
+          import re
+          p = 'android/app/build.gradle.kts'
+          s = open(p).read()
+          bloco = """    signingConfigs {
+                  create("release") {
+                      storeFile = file("upload-keystore.p12")
+                      storeType = "pkcs12"
+                      storePassword = System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias = "despertador"
+                      keyPassword = System.getenv("KEYSTORE_PASSWORD")
+                  }
+              }
+
+              buildTypes {"""
+          s = s.replace("    buildTypes {", bloco, 1)
+          s = s.replace('signingConfig = signingConfigs.getByName("debug")', 'signingConfig = signingConfigs.getByName("release")')
+          open(p, 'w').write(s)
+          PY
+          grep -n "signingConfig" android/app/build.gradle.kts
+
       - run: flutter pub get
 
       - name: Testes
         run: flutter test
 
       - name: Gerar o APK
-        run: flutter build apk --release
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: flutter build apk --release --build-name=1.0.${{ github.run_number }} --build-number=${{ github.run_number }}
 
       - uses: actions/upload-artifact@v4
         with:
           name: despertador-retro-apk
           path: build/app/outputs/flutter-apk/app-release.apk
 
-      - name: Renomear o APK
-        run: cp build/app/outputs/flutter-apk/app-release.apk despertador-retro.apk
+      - name: Renomear o APK e mostrar a assinatura
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk despertador-retro.apk
+          keytool -printcert -jarfile despertador-retro.apk | grep -E "Owner|SHA256" | head -3
 
       - name: Publicar link direto para baixar no celular
         uses: softprops/action-gh-release@v2
