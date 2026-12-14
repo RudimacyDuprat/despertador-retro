@@ -11,7 +11,8 @@ import 'models.dart';
 
 /// Ids de soneca = 10000 + id do alarme.
 const snoozeBase = 10000;
-const snoozeMinutes = 5;
+const snoozePadrao = 5;
+const opcoesSoneca = [5, 10, 15, 20];
 
 /// Guarda os alarmes e a playlist, e agenda tudo no sistema.
 class Store extends ChangeNotifier {
@@ -90,6 +91,7 @@ class Store extends ChangeNotifier {
     required int minute,
     required List<int> days,
     required Track track,
+    required int snooze,
   }) async {
     final item = existing ??
         AlarmItem(id: _nextId, hour: hour, minute: minute, days: days, enabled: true, track: track);
@@ -98,6 +100,7 @@ class Store extends ChangeNotifier {
       ..minute = minute
       ..days = days
       ..track = track
+      ..snooze = snooze
       ..enabled = true;
     if (existing == null) alarms.add(item);
     _sortAlarms();
@@ -175,12 +178,12 @@ class Store extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Soneca: para agora e toca de novo em 5 minutos.
+  /// Soneca: para agora e toca de novo depois dos minutos escolhidos no alarme.
   Future<void> snooze(int ringingId) async {
     await Alarm.stop(ringingId);
     final item = byId(ringingId);
     if (item == null) return;
-    final when = DateTime.now().add(const Duration(minutes: snoozeMinutes));
+    final when = DateTime.now().add(Duration(minutes: item.snooze));
     await Alarm.set(alarmSettings: buildSettings(snoozeBase + item.id, when, item));
     if (ringingId == item.id && item.days.isNotEmpty) {
       await _schedule(item, after: DateTime.now().add(const Duration(minutes: 1)));

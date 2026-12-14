@@ -66,16 +66,18 @@ class _RingScreenState extends State<RingScreen>
   Future<void> _pressB() async {
     if (_done) return;
     _done = true;
+    final minutos = store.byId(widget.settings.id)?.snooze ?? snoozePadrao;
     await store.snooze(widget.settings.id);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Soneca! Toco de novo em $snoozeMinutes min.')));
+        SnackBar(content: Text('Soneca! Toco de novo em $minutos min.')));
     Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     final item = store.byId(widget.settings.id);
+    final soneca = item?.snooze ?? snoozePadrao;
     final t = widget.settings.dateTime;
     final hora = '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
@@ -151,12 +153,12 @@ class _RingScreenState extends State<RingScreen>
                       children: [
                         RoundButton(
                             label: 'B',
-                            semantic: 'Soneca de $snoozeMinutes minutos',
+                            semantic: 'Soneca de $soneca minutos',
                             color: Retro.blue,
                             size: 76,
                             onTap: _pressB),
                         const SizedBox(height: 10),
-                        Text('SONECA +$snoozeMinutes', style: Retro.pixel(9, Retro.blue)),
+                        Text('SONECA +$soneca', style: Retro.pixel(9, Retro.blue)),
                       ],
                     ),
                     const SizedBox(width: 36),

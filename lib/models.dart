@@ -38,6 +38,7 @@ class AlarmItem {
     required this.days,
     required this.enabled,
     required this.track,
+    this.snooze = 5,
   });
 
   final int id;
@@ -46,6 +47,7 @@ class AlarmItem {
   List<int> days; // 1 = segunda ... 7 = domingo. Vazio = toca uma vez só.
   bool enabled;
   Track track;
+  int snooze; // minutos de soneca (5, 10, 15 ou 20)
 
   String get timeLabel => '${doisDigitos(hour)}:${doisDigitos(minute)}';
 
@@ -76,6 +78,7 @@ class AlarmItem {
         'days': days,
         'enabled': enabled,
         'track': track.toJson(),
+        'snooze': snooze,
       };
 
   factory AlarmItem.fromJson(Map<String, dynamic> j) => AlarmItem(
@@ -85,5 +88,6 @@ class AlarmItem {
         days: (j['days'] as List).map((e) => e as int).toList(),
         enabled: j['enabled'] as bool,
         track: Track.fromJson(Map<String, dynamic>.from(j['track'] as Map)),
+        snooze: j['snooze'] as int? ?? 5, // alarmes antigos ficam com 5 min
       );
 }

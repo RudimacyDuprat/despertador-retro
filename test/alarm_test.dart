@@ -32,4 +32,14 @@ void main() {
     expect(_alarm(7, 0, []).daysLabel, 'UMA VEZ');
     expect(_alarm(7, 5, []).timeLabel, '07:05');
   });
+
+  test('soneca: alarmes antigos ficam com 5 min, novos guardam a escolha', () {
+    final antigo = AlarmItem.fromJson({
+      'id': 1, 'hour': 7, 'minute': 0, 'days': [1], 'enabled': true,
+      'track': Track.padrao.toJson(),
+    });
+    expect(antigo.snooze, 5);
+    final novo = _alarm(7, 0, [1])..snooze = 10;
+    expect(AlarmItem.fromJson(novo.toJson()).snooze, 10);
+  });
 }

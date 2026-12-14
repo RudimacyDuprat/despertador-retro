@@ -20,6 +20,7 @@ class _EditAlarmScreenState extends State<EditAlarmScreen> {
   late int _minute;
   late Set<int> _days;
   late Track _track;
+  late int _snooze;
 
   @override
   void initState() {
@@ -35,6 +36,7 @@ class _EditAlarmScreenState extends State<EditAlarmScreen> {
     _days = {...?e?.days};
     if (e == null) _days = {1, 2, 3, 4, 5};
     _track = e?.track ?? store.tracks.last;
+    _snooze = e?.snooze ?? snoozePadrao;
   }
 
   void _addHour(int d) => setState(() => _hour = (_hour + d) % 24);
@@ -70,6 +72,7 @@ class _EditAlarmScreenState extends State<EditAlarmScreen> {
       minute: _minute,
       days: _days.toList()..sort(),
       track: _track,
+      snooze: _snooze,
     );
     if (!mounted) return;
     final now = DateTime.now();
@@ -238,6 +241,39 @@ class _EditAlarmScreenState extends State<EditAlarmScreen> {
                   ],
                 ),
               ),
+            ),
+            const SizedBox(height: 22),
+            Text('SONECA', style: Retro.pixel(11)),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                for (final m in opcoesSoneca) ...[
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: _snooze == m,
+                      label: 'Soneca de $m minutos',
+                      child: GestureDetector(
+                        onTap: () => setState(() => _snooze = m),
+                        child: Container(
+                          height: 44,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: _snooze == m ? Retro.blue : Retro.panel,
+                            border: Border.all(
+                                color: _snooze == m ? Colors.black : Retro.line,
+                                width: 3),
+                          ),
+                          child: Text('$m MIN',
+                              style: Retro.pixel(
+                                  10, _snooze == m ? Retro.screen : Retro.muted)),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (m != opcoesSoneca.last) const SizedBox(width: 8),
+                ],
+              ],
             ),
             const SizedBox(height: 28),
             PixelButton(label: 'SALVAR ▶', fontSize: 12, onTap: _save),
