@@ -75,7 +75,14 @@ jobs:
       - name: Gerar o APK
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: flutter build apk --release --build-name=1.0.${{ github.run_number }} --build-number=${{ github.run_number }}
+        run: |
+          # Tenta até 3 vezes: às vezes o servidor de bibliotecas responde "muitas requisições" (429).
+          for tentativa in 1 2 3; do
+            flutter build apk --release --build-name=1.0.${{ github.run_number }} --build-number=${{ github.run_number }} && exit 0
+            echo "::warning::Build falhou na tentativa $tentativa, tentando de novo em 60s..."
+            sleep 60
+          done
+          exit 1
 
       - uses: actions/upload-artifact@v4
         with:
